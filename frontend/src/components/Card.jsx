@@ -1,13 +1,16 @@
 
-const Card = ({ title , description , buttonText}) => {
+function Card({ title, description, price, buttonText }) {
   return (
     <div className="card">
+      <h2>{title}</h2>
 
-      <h2 className="card-title">{title}</h2>
-      <p className="card-description">{description}</p>
-      <button className="card-button">{buttonText}</button>
+      <p>{description}</p>
+
+      <h3>Rs. {price}</h3>
+
+      <button>{buttonText}</button>
     </div>
-  )
+  );
 }
 
-export default Card
+export default Card;

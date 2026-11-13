@@ -1,66 +1,129 @@
+
 const express = require('express');
-const app = express()
-const port = 3000
 const cors = require('cors');
+const mongoose = require('mongoose');
+require('dotenv').config();
+
+const Product = require('./models/Products');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
 
 app.use(cors());
 app.use(express.json());
 
-const products = [
-{
-    id: 1 ,
-    title: 'White Shirt',
-    description: 'A beautiful White shirt for men',
-    buttonText: 'Buy Now',
-    price: 1500
+// GET: Get all products
+app.get('/api/products', async (req, res) => {
+  try {
+    const products = await Product.find();
 
-},
-{
-    id: 2 ,
-    title: 'Brown Shirt',
-    description: 'A beautiful Brown shirt for men',
-    buttonText: 'Buy Now',
-    price: 1600
+    res.status(200).json(products);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
 
-},
-{
-    id: 3 ,
-    title: 'Blue Shirt',
-    description: 'A beautiful Blue shirt for men',
-    buttonText: 'Buy Now',
-    price: 1700
-
-},
-{
-    id: 4 ,
-    title: 'Black Shirt',
-    description: 'A Black  shirt for men',
-    buttonText: 'Buy Now',
-    price: 1650
-
-}
-
-];
-
-
-
-app.get('/api/products', (req, res) => {
-  res.status(200).json(products);
-})
-
-
-app.get('/api/products/:id', (req ,res) =>{
-    const product = products.find(
-        p => p.id === Number(req.params.id)
-    )
-    if (!product){
-        return res.status(404).json({
-            message : "Product not found"
-        })
+// GET: Get a single product
+app.get('/api/products/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid product ID' });
     }
-    res.status(200).json(product)
-})
 
-app.listen(port, () => {
-  console.log(`Example app listening on port ${port}`)
-})
+    const product = await Product.findById(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    res.status(200).json(product);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// POST: Create a new product
+app.post('/api/products', async (req, res) => {
+  try {
+    const product = await Product.create({
+      title: req.body.title,
+      description: req.body.description,
+      price: req.body.price
+    });
+
+    res.status(201).json({
+      message: 'Product created successfully',
+      product
+    });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// PUT: Update a product
+app.put('/api/products/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid product ID' });
+    }
+
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      {
+        title: req.body.title,
+        description: req.body.description,
+        price: req.body.price
+      },
+      {
+        new: true,
+        runValidators: true
+      }
+    );
+
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    res.status(200).json({
+      message: 'Product updated successfully',
+      product
+    });
+  } catch (error) {
+    res.status(400).json({ message: error.message });
+  }
+});
+
+// DELETE: Delete a product
+app.delete('/api/products/:id', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ message: 'Invalid product ID' });
+    }
+
+    const product = await Product.findByIdAndDelete(req.params.id);
+
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    res.status(200).json({
+      message: 'Product deleted successfully'
+    });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
+// Connect to MongoDB and start server
+mongoose.connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log('MongoDB connected successfully');
+
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error('MongoDB connection failed:', error.message);
+    process.exit(1);
+  });
