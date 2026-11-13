@@ -4,13 +4,29 @@ import Card from './components/Card';
 
 function App() {
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error , setError] = useState('')
  
 
   useEffect(() => {
-    fetch('/api/products')
-      .then((res) => res.json())
-      .then((data) => setProducts(data))
-      .catch((err) => console.error(err));
+    fetch('http://localhost:3000/api/products')
+      .then((res) => {
+        if(!res.ok){
+          throw new Error('Failed to fetch products')
+        }
+        return res.json();
+
+      })
+      .then((data) => {
+        setProducts(data);
+      })
+      .catch((err) => {
+        setError(err.message)
+      })
+      .finally(() =>{
+        setLoading(false)
+      })
+      
   }, []);
 
  
@@ -28,14 +44,22 @@ function App() {
       </nav>
 
 
-      {products.map((product) => (
-        <Card
-          key={product.id}
-          title={product.title}
-          description={product.description}
-          buttonText={product.buttonText}
-        />
-      ))}
+       <h1 className="heading">Our Products</h1>
+
+      {loading && <p>Loading products...</p>}
+
+      {error && <p>{error}</p>}
+
+      <div className="products-container">
+        {products.map((product) => (
+          <Card
+            key={product.id}
+            title={product.title}
+            description={product.description}
+            buttonText={product.buttonText}
+          />
+        ))}
+      </div>
     </>
   );
 }

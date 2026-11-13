@@ -124,3 +124,30 @@ body {
     margin-bottom: 0;
     background-color: #222222;
 }
+
+.heading {
+  text-align: center;
+  margin: 35px 0;
+  font-size: 32px;
+}
+
+.products-container {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(250px, 1fr)
+  );
+  gap: 25px;
+  padding: 25px;
+}
+
+.card {
+  width: 100%;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .products-container {
+    grid-template-columns: 1fr;
+  }
+}
