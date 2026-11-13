@@ -4,7 +4,7 @@ import Card from './components/Card';
 
 function App() {
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+ 
 
   useEffect(() => {
     fetch('/api/products')
@@ -13,12 +13,7 @@ function App() {
       .catch((err) => console.error(err));
   }, []);
 
-  useEffect(() => {
-    fetch('/api/categories')
-      .then((res) => res.json())
-      .then((data) => setCategories(data))
-      .catch((err) => console.error(err));
-  }, []);
+ 
 
   return (
     <>
@@ -32,9 +27,6 @@ function App() {
         </ul>
       </nav>
 
-      {categories.map((category, index) => (
-        <div key={index}>{category}</div>
-      ))}
 
       {products.map((product) => (
         <Card
