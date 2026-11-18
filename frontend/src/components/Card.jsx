@@ -1,14 +1,11 @@
-
-function Card({ title, description, price, buttonText }) {
+function Card({ title, description, price, buttonText , image }) {
   return (
     <div className="card">
-      <h2>{title}</h2>
-
-      <p>{description}</p>
-
-      <h3>Rs. {price}</h3>
-
-      <button>{buttonText}</button>
+      <img src={ image } alt="" />
+      <h2 className="card-title">{title}</h2>
+      <p className="card-description">{description}</p>
+      <p className="card-price">Rs. {price}</p>
+      <button className="card-button">{buttonText}</button>
     </div>
   );
 }

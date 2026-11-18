@@ -46,6 +46,7 @@ app.get('/api/products/:id', async (req, res) => {
 app.post('/api/products', async (req, res) => {
   try {
     const product = await Product.create({
+      image: req.body.image ,
       title: req.body.title,
       description: req.body.description,
       price: req.body.price
@@ -70,6 +71,7 @@ app.put('/api/products/:id', async (req, res) => {
     const product = await Product.findByIdAndUpdate(
       req.params.id,
       {
+        image: req.body.image,
         title: req.body.title,
         description: req.body.description,
         price: req.body.price
