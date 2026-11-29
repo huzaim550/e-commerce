@@ -24,7 +24,7 @@ const productSchema = new mongoose.Schema(
 
     buttonText: {
       type: String,
-      default: 'Buy Now'
+      default: 'View Product'
     }
   },
   {
