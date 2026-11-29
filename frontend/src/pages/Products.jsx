@@ -31,6 +31,8 @@ function Products() {
         {products.map((product) => (
           <Card
             key={product._id}
+            id={product._id}
+            image={product.image}
             title={product.title}
             description={product.description}
             price={product.price}

@@ -6,6 +6,10 @@ import Products from './pages/Products';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
 import Admin from './pages/Admin';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
+import { DetailsPage } from './pages/DetailsPage';
+
 function App() {
   return (
     <>
@@ -13,9 +17,12 @@ function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/products" element={<Products />} />
+        <Route path="/products/:id" element={<DetailsPage />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
         <Route path="/about" element={<About />} />
-        <Route path="*" element={<NotFound />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </>
   );

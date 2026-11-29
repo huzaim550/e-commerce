@@ -1,4 +1,3 @@
-
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
@@ -20,6 +19,33 @@ app.get('/api/products', async (req, res) => {
     res.status(200).json(products);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+});
+
+// GET: Search products
+app.get('/api/products/search', async (req, res) => {
+  try {
+    const { query } = req.query;
+
+    if (!query || !query.trim()) {
+      return res.status(400).json({
+        message: 'Search query is required'
+      });
+    }
+
+    const products = await Product.find({
+      $or: [
+        { title: { $regex: query.trim(), $options: 'i' } },
+        { description: { $regex: query.trim(), $options: 'i' } }
+      ]
+    });
+
+    res.status(200).json(products);
+
+  } catch (error) {
+    res.status(500).json({
+      message: error.message
+    });
   }
 });
 
@@ -115,6 +141,7 @@ app.delete('/api/products/:id', async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 });
+
 
 // Connect to MongoDB and start server
 mongoose.connect(process.env.MONGO_URI)
