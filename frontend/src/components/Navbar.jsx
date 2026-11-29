@@ -8,6 +8,7 @@ function Navbar() {
         <li><NavLink to="/">Home</NavLink></li>
         <li><NavLink to="/products">Products</NavLink></li>
         <li><NavLink to="/about">About</NavLink></li>
+        <li><NavLink to="/admin">Admin</NavLink></li>
       </ul>
     </nav>
   );

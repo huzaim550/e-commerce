@@ -5,7 +5,7 @@ import Home from './pages/Home';
 import Products from './pages/Products';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
-
+import Admin from './pages/Admin';
 function App() {
   return (
     <>
@@ -15,6 +15,7 @@ function App() {
         <Route path="/products" element={<Products />} />
         <Route path="/about" element={<About />} />
         <Route path="*" element={<NotFound />} />
+        <Route path="/admin" element={<Admin />} />
       </Routes>
     </>
   );
