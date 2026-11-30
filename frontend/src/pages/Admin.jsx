@@ -155,17 +155,20 @@ function Admin() {
   };
 
   return (
-    <div className="admin-container">
+    <main className="mx-auto w-full max-w-6xl px-6 py-10 pb-16">
 
-      <h1>Admin Dashboard</h1>
+      <h1 className="mb-7 text-3xl font-semibold text-neutral-950 sm:text-4xl">
+        Admin Dashboard
+      </h1>
 
-      <h2>
+      <h2 className="my-6 text-xl font-semibold text-neutral-800">
         {editingId ? "Edit Product" : "Add New Product"}
       </h2>
 
-      <form onSubmit={handleSubmit} className="admin-form">
+      <form onSubmit={handleSubmit} className="mb-6 flex w-full max-w-xl flex-col gap-3">
 
         <input
+          className="min-h-11 w-full border border-neutral-300 bg-white px-3 py-2.5 text-neutral-950 outline-offset-2 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-900"
           type="text"
           name="title"
           placeholder="Product Title"
@@ -175,6 +178,7 @@ function Admin() {
         />
 
         <input
+          className="min-h-11 w-full border border-neutral-300 bg-white px-3 py-2.5 text-neutral-950 outline-offset-2 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-900"
           type="text"
           name="image"
           placeholder="Image URL"
@@ -184,6 +188,7 @@ function Admin() {
         />
 
         <textarea
+          className="min-h-[110px] w-full resize-y border border-neutral-300 bg-white px-3 py-2.5 text-neutral-950 outline-offset-2 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-900"
           name="description"
           placeholder="Product Description"
           value={form.description}
@@ -192,6 +197,7 @@ function Admin() {
         />
 
         <input
+          className="min-h-11 w-full border border-neutral-300 bg-white px-3 py-2.5 text-neutral-950 outline-offset-2 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-neutral-900"
           type="number"
           name="price"
           placeholder="Product Price"
@@ -202,70 +208,83 @@ function Admin() {
           required
         />
 
-        <button type="submit">
+        <button
+          className="min-h-10 border border-neutral-950 bg-neutral-950 px-4 py-2 text-white transition-colors hover:bg-white hover:text-neutral-950"
+          type="submit"
+        >
           {editingId ? "Update Product" : "Add Product"}
         </button>
 
         {editingId && (
-          <button type="button" onClick={resetForm}>
+          <button
+            className="min-h-10 border border-neutral-950 bg-white px-4 py-2 text-neutral-950 transition-colors hover:bg-neutral-100"
+            type="button"
+            onClick={resetForm}
+          >
             Cancel Editing
           </button>
         )}
 
       </form>
 
-      {message && <p className="success">{message}</p>}
-      {error && <p className="error">{error}</p>}
+      {message && <p className="my-3 text-sm text-green-800">{message}</p>}
+      {error && <p className="my-3 text-sm text-red-800">{error}</p>}
 
-      <hr />
+      <hr className="my-8 border-0 border-t border-neutral-300" />
 
-      <h2>All Products ({products.length})</h2>
+      <h2 className="my-6 text-xl font-semibold text-neutral-800">
+        All Products ({products.length})
+      </h2>
 
       {loading ? (
-        <p>Loading products...</p>
+        <p className="text-neutral-600">Loading products...</p>
       ) : products.length === 0 ? (
-        <p>No products found.</p>
+        <p className="text-neutral-600">No products found.</p>
       ) : (
 
-        <div className="admin-products">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,220px),1fr))] gap-[18px]">
 
           {products.map(product => (
 
-            <div className="admin-product" key={product._id}>
+            <article className="min-w-0 border border-neutral-300 bg-white p-3.5" key={product._id}>
 
               <img
+                className="mb-3.5 block h-[180px] w-full bg-neutral-100 object-contain"
                 src={product.image}
                 alt={product.title}
               />
 
-              <h3>{product.title}</h3>
+              <h3 className="mb-2 break-words font-semibold text-neutral-950">{product.title}</h3>
 
-              <p>{product.description}</p>
+              <p className="mb-3 break-words text-sm leading-relaxed text-neutral-600">{product.description}</p>
 
-              <strong>${product.price}</strong>
+              <strong className="font-bold text-neutral-950">${product.price}</strong>
 
-              <div className="admin-actions">
+              <div className="mt-3.5 flex flex-wrap gap-2">
 
-                <button onClick={() => handleEdit(product)}>
+                <button
+                  className="min-h-10 border border-neutral-950 bg-neutral-950 px-4 py-2 text-white transition-colors hover:bg-white hover:text-neutral-950"
+                  onClick={() => handleEdit(product)}
+                >
                   Edit
                 </button>
 
                 <button
+                  className="min-h-10 border border-neutral-950 bg-white px-4 py-2 text-neutral-950 transition-colors hover:bg-neutral-100"
                   onClick={() => handleDelete(product._id)}
                 >
                   Delete
                 </button>
 
               </div>
-
-            </div>
+            </article>
 
           ))}
 
         </div>
       )}
 
-    </div>
+    </main>
   );
 }
 

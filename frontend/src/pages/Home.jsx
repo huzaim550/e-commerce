@@ -44,33 +44,39 @@ function Home() {
     <>
       <Marquee />
 
-      <h1 className="heading">
-        Welcome to La Belle Étoffe
-      </h1>
+      <main className="mx-auto w-full max-w-[1440px] px-4 pb-14 sm:px-8">
+        <h1 className="my-9 text-center text-[clamp(26px,4vw,36px)] font-semibold tracking-[-0.04em] text-neutral-950">
+          Welcome to La Belle Étoffe
+        </h1>
 
-      {search && <h2>Search Results for "{search}"</h2>}
+        {search && (
+          <h2 className="mb-3 text-center text-[17px] font-medium text-neutral-700">
+            Search Results for "{search}"
+          </h2>
+        )}
 
-      {loading && <p>Loading products...</p>}
+        {loading && <p className="mb-3 text-center text-neutral-600">Loading products...</p>}
 
-      {error && <p>{error}</p>}
+        {error && <p className="mb-3 text-center text-red-700">{error}</p>}
 
-      {!loading && !error && products.length === 0 && (
-        <p>No products found.</p>
-      )}
+        {!loading && !error && products.length === 0 && (
+          <p className="mb-3 text-center text-neutral-600">No products found.</p>
+        )}
 
-      <div className="products-container">
-        {products.map((product) => (
-          <Card
-            key={product._id}
-            id={product._id}
-            image={product.image}
-            title={product.title}
-            description={product.description}
-            price={product.price}
-            buttonText={product.buttonText}
-          />
-        ))}
-      </div>
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-[22px] py-5 pb-14">
+          {products.map((product) => (
+            <Card
+              key={product._id}
+              id={product._id}
+              image={product.image}
+              title={product.title}
+              description={product.description}
+              price={product.price}
+              buttonText={product.buttonText}
+            />
+          ))}
+        </div>
+      </main>
     </>
   );
 }
