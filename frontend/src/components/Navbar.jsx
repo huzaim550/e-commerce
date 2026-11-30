@@ -1,24 +1,31 @@
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useState, useEffect } from 'react';
-import { useCart } from '../context/useCart';
 
+import { NavLink, useNavigate } from "react-router-dom";
+import { useState, useEffect, useRef } from "react";
+import { useCart } from "../context/useCart";
+import { ShoppingCart } from "lucide-react";
 function Navbar() {
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState("");
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
 
   const { cartCount } = useCart();
   const navigate = useNavigate();
+  const searchRef = useRef(null);
+
   const navLinkClass = ({ isActive }) =>
-    `inline-flex items-center gap-1.5 text-sm transition-colors ${
-      isActive ? 'text-neutral-300' : 'text-white hover:text-neutral-300'
+    `relative text-xs font-medium tracking-wide transition-colors duration-200 sm:text-sm ${isActive
+      ? "text-white after:absolute after:-bottom-2 after:left-0 after:h-px after:w-full after:bg-white"
+      : "text-neutral-400 hover:text-white"
     }`;
 
-  // Live search with 300ms debounce
+  // Live search with debounce
   useEffect(() => {
     const trimmedSearch = search.trim();
 
     if (!trimmedSearch) {
+      setResults([]);
+      setLoading(false);
       return;
     }
 
@@ -34,14 +41,13 @@ function Navbar() {
         );
 
         if (!response.ok) {
-          throw new Error('Search failed');
+          throw new Error("Search failed");
         }
 
         const data = await response.json();
         setResults(data);
-
       } catch (error) {
-        if (error.name !== 'AbortError') {
+        if (error.name !== "AbortError") {
           console.error(error);
           setResults([]);
         }
@@ -56,10 +62,9 @@ function Navbar() {
       clearTimeout(timer);
       controller.abort();
     };
-
   }, [search]);
 
-  // Search button or Enter key
+  // Submit search
   const handleSearch = (e) => {
     e.preventDefault();
 
@@ -69,100 +74,202 @@ function Navbar() {
 
     navigate(`/?search=${encodeURIComponent(trimmedSearch)}`);
 
-    setSearch('');
+    setSearch("");
     setResults([]);
+    setShowSuggestions(false);
   };
 
-  // Select a product from suggestions
+  // Select product suggestion
   const handleProductClick = (product) => {
     navigate(`/?search=${encodeURIComponent(product.title)}`);
 
-    setSearch('');
+    setSearch("");
     setResults([]);
+    setShowSuggestions(false);
+  };
+
+  // Close suggestions when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target)
+      ) {
+        setShowSuggestions(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  // Close suggestions with Escape
+  const handleKeyDown = (e) => {
+    if (e.key === "Escape") {
+      setShowSuggestions(false);
+    }
   };
 
   return (
-    <nav className="relative z-20 flex flex-col items-center justify-between gap-4 bg-neutral-950 px-5 py-4 text-white min-[901px]:flex-row min-[901px]:px-[5vw]">
-      <div className="shrink-0 text-[21px] font-bold tracking-wide">La Belle Étoffe</div>
+    <nav className="sticky top-0 z-50 border-b border-neutral-800 bg-neutral-950 text-white shadow-md">
 
-      <ul className="flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-3 min-[901px]:w-auto min-[901px]:justify-end min-[901px]:gap-x-[clamp(12px,2vw,26px)]">
-        <li><NavLink className={navLinkClass} to="/">Home</NavLink></li>
-        <li><NavLink className={navLinkClass} to="/products">Products</NavLink></li>
-        <li><NavLink className={navLinkClass} to="/about">About</NavLink></li>
-        <li><NavLink className={navLinkClass} to="/admin">Admin</NavLink></li>
+      <div className="mx-auto flex w-full max-w-[1440px] flex-col items-center justify-between gap-4 px-4 py-4 sm:px-8 min-[901px]:flex-row">
 
-        <li className="relative">
-          <form onSubmit={handleSearch} className="flex gap-1.5">
-            <input
-              type="search"
-              placeholder="Search Products..."
-              aria-label="Search products"
-              value={search}
-              className="min-w-[120px] w-[min(58vw,240px)] border border-neutral-500 bg-white px-3 py-2 text-sm text-neutral-950 outline-offset-2 placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-white min-[901px]:w-[min(24vw,220px)]"
-              onChange={(e) => {
-                setSearch(e.target.value);
-                if (!e.target.value.trim()) {
-                  setResults([]);
-                  setLoading(false);
-                }
-              }}
-            />
+        {/* Brand */}
+        <NavLink
+          to="/"
+          className="shrink-0 text-xl font-bold tracking-[0.08em] text-white transition-opacity hover:opacity-80 sm:text-2xl"
+        >
+          La Belle Étoffe
+        </NavLink>
 
-            <button
-              className="border border-white px-3 py-2 text-sm transition-colors hover:bg-white hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
-              type="submit"
+        {/* Navigation */}
+        <ul className="flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-3 min-[901px]:w-auto min-[901px]:justify-end min-[901px]:gap-x-6">
+
+          <li>
+            <NavLink to="/" end className={navLinkClass}>
+              Home
+            </NavLink>
+          </li>
+
+          <li>
+            <NavLink to="/products" className={navLinkClass}>
+              Products
+            </NavLink>
+          </li>
+
+          <li>
+            <NavLink to="/about" className={navLinkClass}>
+              About
+            </NavLink>
+          </li>
+
+          <li>
+            <NavLink to="/admin" className={navLinkClass}>
+              Admin
+            </NavLink>
+          </li>
+
+          {/* Search */}
+          <li ref={searchRef} className="relative w-full sm:w-auto">
+            <form
+              onSubmit={handleSearch}
+              className="flex w-full gap-1.5 sm:w-auto"
             >
-              Search
-            </button>
-          </form>
+              <input
+                type="search"
+                placeholder="Search products..."
+                aria-label="Search products"
+                aria-expanded={showSuggestions && search.trim().length > 0}
+                value={search}
+                onKeyDown={handleKeyDown}
+                onFocus={() => setShowSuggestions(true)}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setShowSuggestions(true);
+                }}
+                className="min-w-0 flex-1 border border-neutral-600 bg-white px-3 py-2 text-xs text-neutral-950 outline-none placeholder:text-neutral-500 focus:border-white focus:ring-1 focus:ring-white sm:w-[190px] sm:flex-none sm:text-sm"
+              />
 
-          {/* Search Suggestions */}
-          {search.trim() && (
-            <div className="absolute right-0 top-[calc(100%+8px)] z-30 max-h-[360px] w-[min(320px,90vw)] overflow-y-auto border border-neutral-800 bg-white text-neutral-950 shadow-xl">
+              <button
+                type="submit"
+                className="border border-white bg-white px-3 py-2 text-xs font-semibold text-neutral-950 transition-colors hover:bg-neutral-300 sm:text-sm"
+              >
+                Search
+              </button>
+            </form>
 
-              {loading && <p className="p-3.5 text-sm text-neutral-600">Searching...</p>}
+            {/* Suggestions */}
+            {showSuggestions && search.trim() && (
+              <div className="absolute left-0 top-[calc(100%+8px)] z-50 max-h-[360px] w-full min-w-[280px] overflow-y-auto border border-neutral-200 bg-white text-neutral-950 shadow-xl sm:left-auto sm:right-0 sm:w-[340px]">
 
-              {!loading && results.length > 0 && (
-                results.slice(0, 5).map((product) => (
-                  <div
-                    key={product._id}
-                    className="flex cursor-pointer items-center gap-3 border-b border-neutral-200 p-3 last:border-0 hover:bg-neutral-100"
-                    onClick={() => handleProductClick(product)}
-                  >
-                    <img
-                      src={product.image}
-                      alt={product.title}
-                      className="size-[52px] shrink-0 object-cover"
-                    />
+                {loading && (
+                  <p className="p-4 text-center text-sm text-neutral-500">
+                    Searching products...
+                  </p>
+                )}
 
-                    <div>
-                      <h4 className="mb-1 text-[13px] font-semibold">{product.title}</h4>
-                      <p className="text-xs text-neutral-600">Rs. {product.price}</p>
-                    </div>
-                  </div>
-                ))
-              )}
+                {!loading && results.length > 0 && (
+                  <>
+                    <p className="border-b border-neutral-200 px-4 py-2 text-[10px] font-semibold uppercase tracking-widest text-neutral-400">
+                      Suggested Products
+                    </p>
 
-              {!loading && results.length === 0 && (
-                <p className="p-3.5 text-sm text-neutral-600">No products found!</p>
-              )}
+                    {results.slice(0, 5).map((product) => (
+                      <button
+                        key={product._id}
+                        type="button"
+                        onClick={() => handleProductClick(product)}
+                        className="flex w-full items-center gap-3 border-b border-neutral-100 p-3 text-left transition-colors last:border-0 hover:bg-neutral-100"
+                      >
+                        <img
+                          src={product.image}
+                          alt={product.title}
+                          className="size-12 shrink-0 bg-neutral-100 object-contain"
+                        />
 
-            </div>
-          )}
-        </li>
+                        <div className="min-w-0 flex-1">
+                          <h4 className="line-clamp-1 text-xs font-semibold text-neutral-900 sm:text-sm">
+                            {product.title}
+                          </h4>
 
-        {/* Cart Link */}
-        <li>
-          <NavLink className={navLinkClass} to="/cart">
-            Cart
-            {cartCount > 0 && (
-              <span className="inline-grid size-5 place-items-center rounded-full border border-white px-1 text-[11px] leading-none">
-                {cartCount}
-              </span>
+                          <p className="mt-1 text-xs text-neutral-500">
+                            Rs. {Number(product.price).toLocaleString("en-PK")}
+                          </p>
+                        </div>
+
+                        <span className="text-lg text-neutral-400">
+                          →
+                        </span>
+                      </button>
+                    ))}
+                  </>
+                )}
+
+                {!loading && results.length === 0 && (
+                  <p className="p-4 text-center text-sm text-neutral-500">
+                    No products found.
+                  </p>
+                )}
+              </div>
             )}
-          </NavLink>
-        </li>
-      </ul>
+          </li>
+
+          {/* Cart */}
+          <li>
+            <NavLink
+              to="/cart"
+              aria-label={`Shopping cart with ${cartCount} items`}
+              className={({ isActive }) =>
+                `flex items-center gap-2 text-xs font-medium transition-colors sm:text-sm ${isActive
+                  ? "text-white"
+                  : "text-neutral-400 hover:text-white"
+                }`
+              }
+            >
+              <span className="relative">
+                <ShoppingCart
+                  size={21}
+                  strokeWidth={1.8}
+                  className="transition-transform duration-200 hover:scale-110"
+                />
+
+                {cartCount > 0 && (
+                  <span className="absolute -right-2 -top-2 grid size-[17px] place-items-center rounded-full bg-white text-[10px] font-bold text-neutral-950 ring-2 ring-neutral-950">
+                    {cartCount}
+                  </span>
+                )}
+              </span>
+
+              <span>Cart</span>
+            </NavLink>
+          </li>
+
+        </ul>
+      </div>
     </nav>
   );
 }
