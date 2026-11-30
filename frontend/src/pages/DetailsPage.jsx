@@ -72,7 +72,7 @@ export const DetailsPage = () => {
               Add to Cart
             </button>
             <button className="details-button" onClick={handleBuyNow}>
-              {product.buttonText || 'Buy Now'}
+              Buy Now
             </button>
           </div>
         </div>
