@@ -1,4 +1,3 @@
-import './App.css';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -12,7 +11,7 @@ import { DetailsPage } from './pages/DetailsPage';
 
 function App() {
   return (
-    <>
+    <div className="min-h-screen bg-white font-sans text-neutral-900 antialiased">
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
@@ -24,7 +23,7 @@ function App() {
         <Route path="/admin" element={<Admin />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </>
+    </div>
   );
 }
 

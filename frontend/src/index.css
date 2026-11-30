@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+@theme {
+  --animate-marquee-scroll: marquee-scroll 35s linear infinite;
+
+  @keyframes marquee-scroll {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+}
