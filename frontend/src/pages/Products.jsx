@@ -32,7 +32,7 @@ function Products() {
           <p className="mb-3 text-center text-neutral-600">No products available.</p>
         )}
 
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-[22px] py-5 pb-14">
+        <div className="grid grid-cols-2 gap-3 py-5 pb-14 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 lg:gap-[22px]">
           {products.map((product) => (
             <Card
               key={product._id}
