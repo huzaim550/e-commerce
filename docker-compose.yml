@@ -1,0 +1,34 @@
+services:
+  backend:
+    build:
+      context: ./backend
+     
+    container_name: express-backend
+    ports: 
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      MONGO_URI: mongodb://mongodb:27017/ecommerce
+    
+    networks:
+      - ecommerce-network
+
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: react-frontend
+    ports: 
+      - "5173:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - ecommerce-network
+    restart: unless-stopped
+
+networks:
+  ecommerce-network:
+    external: true
+    name: ecommerce-network
